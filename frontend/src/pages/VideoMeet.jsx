@@ -83,7 +83,7 @@ const RemoteVideo = React.memo(function RemoteVideo({ video }) {
 
 const MeetingStage = React.memo(function MeetingStage({ videos, localVideoref, username, video, meetingCode }) {
     return (
-        <section className={styles.stageColumn}>
+        <>
             <div className={styles.stageHeading}>
                 <div>
                     <span className={styles.stageEyebrow}>LIVE SESSION</span>
@@ -116,7 +116,7 @@ const MeetingStage = React.memo(function MeetingStage({ videos, localVideoref, u
                     {!video && <span className={styles.videoOffOverlay}><VideocamOffIcon /></span>}
                 </div>
             </div>
-        </section>
+        </>
     );
 });
 
@@ -163,67 +163,68 @@ function MeetingRoomContent({
 
     return (
         <div className={`${styles.meetingContent} ${showChat ? styles.chatOpen : ''}`}>
-            <MeetingStage
-                videos={videos}
-                localVideoref={localVideoref}
-                username={username}
-                video={video}
-                meetingCode={meetingCode}
-            />
-
-            <footer className={styles.controlBar}>
-                <span className={styles.meetingTime}>
-                    <span className={styles.liveIndicator} />
-                    Live meeting
-                </span>
-                <div className={styles.callControls}>
-                    <IconButton
-                        aria-label={audio ? 'Mute microphone' : 'Unmute microphone'}
-                        title={audio ? 'Mute microphone' : 'Unmute microphone'}
-                        onClick={handleAudio}
-                        className={audio ? styles.controlButton : styles.controlButtonMuted}
-                    >
-                        {audio ? <MicIcon /> : <MicOffIcon />}
-                    </IconButton>
-                    <IconButton
-                        aria-label={video ? 'Turn camera off' : 'Turn camera on'}
-                        title={video ? 'Turn camera off' : 'Turn camera on'}
-                        onClick={handleVideo}
-                        className={video ? styles.controlButton : styles.controlButtonMuted}
-                    >
-                        {video ? <VideocamIcon /> : <VideocamOffIcon />}
-                    </IconButton>
-                    {screenAvailable && (
+            <section className={styles.stageColumn}>
+                <MeetingStage
+                    videos={videos}
+                    localVideoref={localVideoref}
+                    username={username}
+                    video={video}
+                    meetingCode={meetingCode}
+                />
+                <footer className={styles.controlBar}>
+                    <span className={styles.meetingTime}>
+                        <span className={styles.liveIndicator} />
+                        Live meeting
+                    </span>
+                    <div className={styles.callControls}>
                         <IconButton
-                            aria-label={screen ? 'Stop sharing screen' : 'Share screen'}
-                            title={screen ? 'Stop sharing screen' : 'Share screen'}
-                            onClick={handleScreen}
-                            className={screen ? styles.controlButtonActive : styles.controlButton}
+                            aria-label={audio ? 'Mute microphone' : 'Unmute microphone'}
+                            title={audio ? 'Mute microphone' : 'Unmute microphone'}
+                            onClick={handleAudio}
+                            className={audio ? styles.controlButton : styles.controlButtonMuted}
                         >
-                            {screen ? <StopScreenShareIcon /> : <ScreenShareIcon />}
+                            {audio ? <MicIcon /> : <MicOffIcon />}
                         </IconButton>
-                    )}
-                    <IconButton
-                        aria-label={showChat ? 'Close chat' : 'Open chat'}
-                        title={showChat ? 'Close chat' : 'Open chat'}
-                        onClick={toggleChat}
-                        className={showChat ? styles.controlButtonActive : styles.controlButton}
-                    >
-                        <Badge badgeContent={unreadMessages} max={999} color="warning">
-                            <ChatIcon />
-                        </Badge>
-                    </IconButton>
-                    <IconButton
-                        aria-label="Leave meeting"
-                        title="Leave meeting"
-                        onClick={handleEndCall}
-                        className={styles.endCallButton}
-                    >
-                        <CallEndIcon />
-                    </IconButton>
-                </div>
-                <span className={styles.secureLabel}>VibeConnect</span>
-            </footer>
+                        <IconButton
+                            aria-label={video ? 'Turn camera off' : 'Turn camera on'}
+                            title={video ? 'Turn camera off' : 'Turn camera on'}
+                            onClick={handleVideo}
+                            className={video ? styles.controlButton : styles.controlButtonMuted}
+                        >
+                            {video ? <VideocamIcon /> : <VideocamOffIcon />}
+                        </IconButton>
+                        {screenAvailable && (
+                            <IconButton
+                                aria-label={screen ? 'Stop sharing screen' : 'Share screen'}
+                                title={screen ? 'Stop sharing screen' : 'Share screen'}
+                                onClick={handleScreen}
+                                className={screen ? styles.controlButtonActive : styles.controlButton}
+                            >
+                                {screen ? <StopScreenShareIcon /> : <ScreenShareIcon />}
+                            </IconButton>
+                        )}
+                        <IconButton
+                            aria-label={showChat ? 'Close chat' : 'Open chat'}
+                            title={showChat ? 'Close chat' : 'Open chat'}
+                            onClick={toggleChat}
+                            className={showChat ? styles.controlButtonActive : styles.controlButton}
+                        >
+                            <Badge badgeContent={unreadMessages} max={999} color="warning">
+                                <ChatIcon />
+                            </Badge>
+                        </IconButton>
+                        <IconButton
+                            aria-label="Leave meeting"
+                            title="Leave meeting"
+                            onClick={handleEndCall}
+                            className={styles.endCallButton}
+                        >
+                            <CallEndIcon />
+                        </IconButton>
+                    </div>
+                    <span className={styles.secureLabel}>VibeConnect</span>
+                </footer>
+            </section>
 
             {showChat && (
                 <aside className={styles.chatPanel}>
