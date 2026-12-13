@@ -28,6 +28,39 @@ const peerConfigConnections = {
     ]
 }
 
+function ChatComposer({ onSendMessage }) {
+    const [draft, setDraft] = useState("");
+
+    const handleSubmit = (event) => {
+        event.preventDefault();
+        if (!draft.trim()) return;
+
+        if (onSendMessage(draft)) {
+            setDraft("");
+        }
+    };
+
+    return (
+        <form className={styles.chatComposer} onSubmit={handleSubmit}>
+            <input
+                type="text"
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+                placeholder="Write a message…"
+                aria-label="Write a chat message"
+            />
+            <IconButton
+                type="submit"
+                aria-label="Send message"
+                disabled={!draft.trim()}
+                className={styles.sendButton}
+            >
+                <SendRoundedIcon />
+            </IconButton>
+        </form>
+    );
+}
+
 export default function VideoMeetComponent() {
 
     var socketRef = useRef();
@@ -41,7 +74,6 @@ export default function VideoMeetComponent() {
     let [showModal, setModal] = useState(true);
     let [screenAvailable, setScreenAvailable] = useState();
     let [messages, setMessages] = useState([])
-    let [message, setMessage] = useState("");
     let [newMessages, setNewMessages] = useState(0);
     let [askForUsername, setAskForUsername] = useState(true);
     let [username, setUsername] = useState("");
@@ -401,10 +433,10 @@ export default function VideoMeetComponent() {
         }
     };
 
-    let sendMessage = () => {
-        if (!message.trim() || !socketRef.current) return;
+    let sendMessage = (message) => {
+        if (!message.trim() || !socketRef.current) return false;
         socketRef.current.emit('chat-message', message, username)
-        setMessage("");
+        return true;
     }
 
     let connect = () => {
@@ -635,29 +667,7 @@ export default function VideoMeetComponent() {
                                         </div>
                                     )}
                                 </div>
-                                <form
-                                    className={styles.chatComposer}
-                                    onSubmit={(event) => {
-                                        event.preventDefault();
-                                        sendMessage();
-                                    }}
-                                >
-                                    <input
-                                        type="text"
-                                        value={message}
-                                        onChange={(e) => setMessage(e.target.value)}
-                                        placeholder="Write a message…"
-                                        aria-label="Write a chat message"
-                                    />
-                                    <IconButton
-                                        type="submit"
-                                        aria-label="Send message"
-                                        disabled={!message.trim()}
-                                        className={styles.sendButton}
-                                    >
-                                        <SendRoundedIcon />
-                                    </IconButton>
-                                </form>
+                                <ChatComposer onSendMessage={sendMessage} />
                             </aside>
                         )}
                     </div>
