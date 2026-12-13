@@ -28,7 +28,7 @@ const peerConfigConnections = {
     ]
 }
 
-function ChatComposer({ onSendMessage }) {
+const ChatComposer = React.memo(function ChatComposer({ onSendMessage }) {
     const [draft, setDraft] = useState("");
 
     const handleSubmit = (event) => {
@@ -59,6 +59,202 @@ function ChatComposer({ onSendMessage }) {
             </IconButton>
         </form>
     );
+});
+
+const RemoteVideo = React.memo(function RemoteVideo({ video }) {
+    const videoRef = useRef(null);
+
+    useEffect(() => {
+        if (videoRef.current && video.stream) {
+            videoRef.current.srcObject = video.stream;
+        }
+    }, [video.stream]);
+
+    return (
+        <video
+            data-socket={video.socketId}
+            ref={videoRef}
+            autoPlay
+            playsInline
+            muted={false}
+        />
+    );
+});
+
+const MeetingStage = React.memo(function MeetingStage({ videos, localVideoref, username, video, meetingCode }) {
+    return (
+        <section className={styles.stageColumn}>
+            <div className={styles.stageHeading}>
+                <div>
+                    <span className={styles.stageEyebrow}>LIVE SESSION</span>
+                    <h1>Good conversations start here.</h1>
+                </div>
+                <span className={styles.participantCount}>
+                    <span className={styles.participantDot} />
+                    {videos.length + 1} {videos.length === 0 ? 'participant' : 'participants'}
+                </span>
+            </div>
+
+            <div className={styles.videoStage}>
+                <div className={styles.conferenceView}>
+                    {videos.length > 0 ? videos.map((remoteVideo) => (
+                        <div className={styles.remoteTile} key={remoteVideo.socketId}>
+                            <RemoteVideo video={remoteVideo} />
+                            <span className={styles.remoteName}>Participant</span>
+                        </div>
+                    )) : (
+                        <div className={styles.waitingState}>
+                            <div className={styles.waitingIcon}><VideoCallRoundedIcon /></div>
+                            <h2>Waiting for others to join</h2>
+                            <p>Share the meeting code <strong>{meetingCode}</strong> to invite someone in.</p>
+                        </div>
+                    )}
+                </div>
+                <div className={styles.localTile}>
+                    <video ref={localVideoref} autoPlay muted playsInline />
+                    <span className={styles.localName}>{username || 'You'} <span>You</span></span>
+                    {!video && <span className={styles.videoOffOverlay}><VideocamOffIcon /></span>}
+                </div>
+            </div>
+        </section>
+    );
+});
+
+function MeetingRoomContent({
+    videos,
+    localVideoref,
+    username,
+    video,
+    audio,
+    screen,
+    screenAvailable,
+    meetingCode,
+    socketIdRef,
+    messageHandlerRef,
+    sendMessage,
+    handleAudio,
+    handleVideo,
+    handleScreen,
+    handleEndCall,
+}) {
+    const [showChat, setShowChat] = useState(true);
+    const [messages, setMessages] = useState([]);
+    const [unreadMessages, setUnreadMessages] = useState(0);
+
+    useEffect(() => {
+        messageHandlerRef.current = (data, sender, socketIdSender) => {
+            setMessages((currentMessages) => [...currentMessages, { sender, data }]);
+            if (socketIdSender !== socketIdRef.current && !showChat) {
+                setUnreadMessages((count) => count + 1);
+            }
+        };
+
+        return () => {
+            messageHandlerRef.current = null;
+        };
+    }, [messageHandlerRef, showChat, socketIdRef]);
+
+    const toggleChat = () => {
+        if (!showChat) setUnreadMessages(0);
+        setShowChat(!showChat);
+    };
+
+    const closeChat = () => setShowChat(false);
+
+    return (
+        <div className={`${styles.meetingContent} ${showChat ? styles.chatOpen : ''}`}>
+            <MeetingStage
+                videos={videos}
+                localVideoref={localVideoref}
+                username={username}
+                video={video}
+                meetingCode={meetingCode}
+            />
+
+            <footer className={styles.controlBar}>
+                <span className={styles.meetingTime}>
+                    <span className={styles.liveIndicator} />
+                    Live meeting
+                </span>
+                <div className={styles.callControls}>
+                    <IconButton
+                        aria-label={audio ? 'Mute microphone' : 'Unmute microphone'}
+                        title={audio ? 'Mute microphone' : 'Unmute microphone'}
+                        onClick={handleAudio}
+                        className={audio ? styles.controlButton : styles.controlButtonMuted}
+                    >
+                        {audio ? <MicIcon /> : <MicOffIcon />}
+                    </IconButton>
+                    <IconButton
+                        aria-label={video ? 'Turn camera off' : 'Turn camera on'}
+                        title={video ? 'Turn camera off' : 'Turn camera on'}
+                        onClick={handleVideo}
+                        className={video ? styles.controlButton : styles.controlButtonMuted}
+                    >
+                        {video ? <VideocamIcon /> : <VideocamOffIcon />}
+                    </IconButton>
+                    {screenAvailable && (
+                        <IconButton
+                            aria-label={screen ? 'Stop sharing screen' : 'Share screen'}
+                            title={screen ? 'Stop sharing screen' : 'Share screen'}
+                            onClick={handleScreen}
+                            className={screen ? styles.controlButtonActive : styles.controlButton}
+                        >
+                            {screen ? <StopScreenShareIcon /> : <ScreenShareIcon />}
+                        </IconButton>
+                    )}
+                    <IconButton
+                        aria-label={showChat ? 'Close chat' : 'Open chat'}
+                        title={showChat ? 'Close chat' : 'Open chat'}
+                        onClick={toggleChat}
+                        className={showChat ? styles.controlButtonActive : styles.controlButton}
+                    >
+                        <Badge badgeContent={unreadMessages} max={999} color="warning">
+                            <ChatIcon />
+                        </Badge>
+                    </IconButton>
+                    <IconButton
+                        aria-label="Leave meeting"
+                        title="Leave meeting"
+                        onClick={handleEndCall}
+                        className={styles.endCallButton}
+                    >
+                        <CallEndIcon />
+                    </IconButton>
+                </div>
+                <span className={styles.secureLabel}>VibeConnect</span>
+            </footer>
+
+            {showChat && (
+                <aside className={styles.chatPanel}>
+                    <div className={styles.chatHeader}>
+                        <div>
+                            <h2>Meeting chat</h2>
+                            <p>Messages shared with everyone</p>
+                        </div>
+                        <IconButton aria-label="Close chat" onClick={closeChat} className={styles.closeChatButton}>
+                            <CloseRoundedIcon />
+                        </IconButton>
+                    </div>
+                    <div className={styles.chatMessages}>
+                        {messages.length > 0 ? messages.map((item, index) => (
+                            <div className={styles.chatMessage} key={`${index}-${item.sender}`}>
+                                <span className={styles.messageSender}>{item.sender}</span>
+                                <p>{item.data}</p>
+                            </div>
+                        )) : (
+                            <div className={styles.emptyChat}>
+                                <div className={styles.emptyChatIcon}><ChatIcon /></div>
+                                <strong>Start the conversation</strong>
+                                <span>Messages you send will appear here.</span>
+                            </div>
+                        )}
+                    </div>
+                    <ChatComposer onSendMessage={sendMessage} />
+                </aside>
+            )}
+        </div>
+    );
 }
 
 export default function VideoMeetComponent() {
@@ -71,13 +267,11 @@ export default function VideoMeetComponent() {
     let [video, setVideo] = useState([]);
     let [audio, setAudio] = useState();
     let [screen, setScreen] = useState();
-    let [showModal, setModal] = useState(true);
     let [screenAvailable, setScreenAvailable] = useState();
-    let [messages, setMessages] = useState([])
-    let [newMessages, setNewMessages] = useState(0);
     let [askForUsername, setAskForUsername] = useState(true);
     let [username, setUsername] = useState("");
     const videoRef = useRef([])
+    const messageHandlerRef = useRef(null)
     let [videos, setVideos] = useState([])
 
     useEffect(() => {
@@ -416,21 +610,8 @@ export default function VideoMeetComponent() {
         navigate('/home');
     }
 
-    let openChat = () => {
-        setModal(true);
-        setNewMessages(0);
-    }
-    let closeChat = () => {
-        setModal(false);
-    }
     const addMessage = (data, sender, socketIdSender) => {
-        setMessages((prevMessages) => [
-            ...prevMessages,
-            { sender: sender, data: data }
-        ]);
-        if (socketIdSender !== socketIdRef.current) {
-            setNewMessages((prevNewMessages) => prevNewMessages + 1);
-        }
+        messageHandlerRef.current?.(data, sender, socketIdSender);
     };
 
     let sendMessage = (message) => {
@@ -443,28 +624,6 @@ export default function VideoMeetComponent() {
         setAskForUsername(false);
         getMedia();
     }
-
-    // memoize video
-    const RemoteVideo = React.memo(({ video }) => {
-        const videoRef = useRef(null);
-
-        useEffect(() => {
-            if (videoRef.current && video.stream) {
-                videoRef.current.srcObject = video.stream;
-            }
-        }, [video.stream]);
-
-        return (
-            <video
-                data-socket={video.socketId}
-                ref={videoRef}
-                autoPlay
-                playsInline
-                muted={false}
-            />
-        );
-    });
-
 
     return (
         <main className={askForUsername ? styles.lobbyPage : styles.meetingPage}>
@@ -552,125 +711,23 @@ export default function VideoMeetComponent() {
                         </div>
                     </header>
 
-                    <div className={`${styles.meetingContent} ${showModal ? styles.chatOpen : ''}`}>
-                        <section className={styles.stageColumn}>
-                            <div className={styles.stageHeading}>
-                                <div>
-                                    <span className={styles.stageEyebrow}>LIVE SESSION</span>
-                                    <h1>Good conversations start here.</h1>
-                                </div>
-                                <span className={styles.participantCount}>
-                                    <span className={styles.participantDot} />
-                                    {videos.length + 1} {videos.length === 0 ? 'participant' : 'participants'}
-                                </span>
-                            </div>
-
-                            <div className={styles.videoStage}>
-                                <div className={styles.conferenceView}>
-                                    {videos.length > 0 ? videos.map((remoteVideo) => (
-                                        <div className={styles.remoteTile} key={remoteVideo.socketId}>
-                                            <RemoteVideo video={remoteVideo} />
-                                            <span className={styles.remoteName}>Participant</span>
-                                        </div>
-                                    )) : (
-                                        <div className={styles.waitingState}>
-                                            <div className={styles.waitingIcon}><VideoCallRoundedIcon /></div>
-                                            <h2>Waiting for others to join</h2>
-                                            <p>Share the meeting code <strong>{meetingCode}</strong> to invite someone in.</p>
-                                        </div>
-                                    )}
-                                </div>
-                                <div className={styles.localTile}>
-                                    <video ref={localVideoref} autoPlay muted playsInline />
-                                    <span className={styles.localName}>{username || 'You'} <span>You</span></span>
-                                    {!video && <span className={styles.videoOffOverlay}><VideocamOffIcon /></span>}
-                                </div>
-                            </div>
-
-                            <footer className={styles.controlBar}>
-                                <span className={styles.meetingTime}>
-                                    <span className={styles.liveIndicator} />
-                                    Live meeting
-                                </span>
-                                <div className={styles.callControls}>
-                                    <IconButton
-                                        aria-label={audio ? 'Mute microphone' : 'Unmute microphone'}
-                                        title={audio ? 'Mute microphone' : 'Unmute microphone'}
-                                        onClick={handleAudio}
-                                        className={audio ? styles.controlButton : styles.controlButtonMuted}
-                                    >
-                                        {audio ? <MicIcon /> : <MicOffIcon />}
-                                    </IconButton>
-                                    <IconButton
-                                        aria-label={video ? 'Turn camera off' : 'Turn camera on'}
-                                        title={video ? 'Turn camera off' : 'Turn camera on'}
-                                        onClick={handleVideo}
-                                        className={video ? styles.controlButton : styles.controlButtonMuted}
-                                    >
-                                        {video ? <VideocamIcon /> : <VideocamOffIcon />}
-                                    </IconButton>
-                                    {screenAvailable && (
-                                        <IconButton
-                                            aria-label={screen ? 'Stop sharing screen' : 'Share screen'}
-                                            title={screen ? 'Stop sharing screen' : 'Share screen'}
-                                            onClick={handleScreen}
-                                            className={screen ? styles.controlButtonActive : styles.controlButton}
-                                        >
-                                            {screen ? <StopScreenShareIcon /> : <ScreenShareIcon />}
-                                        </IconButton>
-                                    )}
-                                    <IconButton
-                                        aria-label={showModal ? 'Close chat' : 'Open chat'}
-                                        title={showModal ? 'Close chat' : 'Open chat'}
-                                        onClick={() => showModal ? closeChat() : openChat()}
-                                        className={showModal ? styles.controlButtonActive : styles.controlButton}
-                                    >
-                                        <Badge badgeContent={newMessages} max={999} color="warning">
-                                            <ChatIcon />
-                                        </Badge>
-                                    </IconButton>
-                                    <IconButton
-                                        aria-label="Leave meeting"
-                                        title="Leave meeting"
-                                        onClick={handleEndCall}
-                                        className={styles.endCallButton}
-                                    >
-                                        <CallEndIcon />
-                                    </IconButton>
-                                </div>
-                                <span className={styles.secureLabel}>VibeConnect</span>
-                            </footer>
-                        </section>
-
-                        {showModal && (
-                            <aside className={styles.chatPanel}>
-                                <div className={styles.chatHeader}>
-                                    <div>
-                                        <h2>Meeting chat</h2>
-                                        <p>Messages shared with everyone</p>
-                                    </div>
-                                    <IconButton aria-label="Close chat" onClick={closeChat} className={styles.closeChatButton}>
-                                        <CloseRoundedIcon />
-                                    </IconButton>
-                                </div>
-                                <div className={styles.chatMessages}>
-                                    {messages.length > 0 ? messages.map((item, index) => (
-                                        <div className={styles.chatMessage} key={`${index}-${item.sender}`}>
-                                            <span className={styles.messageSender}>{item.sender}</span>
-                                            <p>{item.data}</p>
-                                        </div>
-                                    )) : (
-                                        <div className={styles.emptyChat}>
-                                            <div className={styles.emptyChatIcon}><ChatIcon /></div>
-                                            <strong>Start the conversation</strong>
-                                            <span>Messages you send will appear here.</span>
-                                        </div>
-                                    )}
-                                </div>
-                                <ChatComposer onSendMessage={sendMessage} />
-                            </aside>
-                        )}
-                    </div>
+                    <MeetingRoomContent
+                        videos={videos}
+                        localVideoref={localVideoref}
+                        username={username}
+                        video={video}
+                        audio={audio}
+                        screen={screen}
+                        screenAvailable={screenAvailable}
+                        meetingCode={meetingCode}
+                        socketIdRef={socketIdRef}
+                        messageHandlerRef={messageHandlerRef}
+                        sendMessage={sendMessage}
+                        handleAudio={handleAudio}
+                        handleVideo={handleVideo}
+                        handleScreen={handleScreen}
+                        handleEndCall={handleEndCall}
+                    />
                 </div>
             )}
         </main>

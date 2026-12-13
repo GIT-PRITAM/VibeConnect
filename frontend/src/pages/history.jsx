@@ -1,123 +1,192 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { AuthContext } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
-import {
-    Box,
-    Card,
-    CardContent,
-    Typography,
-    IconButton,
-    Button
-} from '@mui/material';
-import HomeIcon from '@mui/icons-material/Home';
+import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
+import CalendarMonthRoundedIcon from '@mui/icons-material/CalendarMonthRounded';
+import HistoryRoundedIcon from '@mui/icons-material/HistoryRounded';
+import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
+import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
+import ReplayRoundedIcon from '@mui/icons-material/ReplayRounded';
+import VideoCallRoundedIcon from '@mui/icons-material/VideoCallRounded';
+import styles from '../styles/history.module.css';
 
 export default function History() {
     const { getHistoryOfUser } = useContext(AuthContext);
     const [meetings, setMeetings] = useState([]);
+    const [search, setSearch] = useState('');
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
     const routeTo = useNavigate();
 
+    const loadHistory = useCallback(async () => {
+        setLoading(true);
+        setError('');
+        try {
+            const history = await getHistoryOfUser();
+            setMeetings(Array.isArray(history) ? history : []);
+        } catch (requestError) {
+            setError(
+                requestError.response?.data?.message ||
+                'We couldn’t load your meeting history. Check your connection and try again.'
+            );
+        } finally {
+            setLoading(false);
+        }
+    }, [getHistoryOfUser]);
+
     useEffect(() => {
-        const fetchHistory = async () => {
-            try {
-                const history = await getHistoryOfUser();
-                setMeetings(history);
-            } catch {
-                // Handle error
-            }
-        };
-        fetchHistory();
-    }, []);
+        loadHistory();
+    }, [loadHistory]);
+
+    const filteredMeetings = useMemo(() => {
+        const query = search.trim().toLowerCase();
+        if (!query) return meetings;
+        return meetings.filter((meeting) => meeting.meetingCode?.toLowerCase().includes(query));
+    }, [meetings, search]);
 
     const formatDate = (dateString) => {
         const date = new Date(dateString);
-        const day = date.getDate().toString().padStart(2, "0");
-        const month = (date.getMonth() + 1).toString().padStart(2, "0");
-        const year = date.getFullYear();
-        return `${day}/${month}/${year}`;
+        if (Number.isNaN(date.getTime())) return 'Date unavailable';
+        return new Intl.DateTimeFormat(undefined, {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit',
+        }).format(date);
     };
 
     return (
-        <div style={{
-            minHeight: '100vh',
-            backgroundColor: '#0e1f2f', // Dark blue background
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            padding: '40px'
-        }}>
-            <div style={{
-                maxWidth: '960px',
-                width: '100%',
-                backgroundColor: '#ffffff',
-                borderRadius: '20px',
-                padding: '40px',
-                boxShadow: '0 12px 28px rgba(0, 0, 0, 0.3)',
-                boxSizing: 'border-box',
-                fontFamily: "'Roboto', sans-serif"
-            }}>
+        <main className={styles.page}>
+            <header className={styles.topbar}>
+                <button className={styles.brand} onClick={() => routeTo('/home')}>
+                    <span className={styles.brandMark}><VideoCallRoundedIcon /></span>
+                    <span>VibeConnect</span>
+                </button>
+                <button className={styles.backButton} onClick={() => routeTo('/home')}>
+                    <ArrowBackRoundedIcon />
+                    Back to home
+                </button>
+            </header>
 
-                <Button
-                    onClick={() => routeTo("/home")}
-                    variant="contained"
-                    startIcon={<HomeIcon />}
-                    sx={{
-                        backgroundColor: '#FF9839', // pumpkin orange
-                        color: '#ffffff',
-                        fontWeight: 'bold',
-                        textTransform: 'none',
-                        padding: '10px 20px',
-                        fontSize: '16px',
-                        borderRadius: '10px',
-                        boxShadow: '0 4px 12px rgba(255, 152, 57, 0.4)',
-                        '&:hover': {
-                            backgroundColor: '#e67c1a', // darker orange on hover
-                            boxShadow: '0 6px 16px rgba(230, 124, 26, 0.6)',
-                        },
-                        marginBottom: '24px',
-                    }}
-                >
-                    Home
-                </Button>
+            <section className={styles.content}>
+                <div className={styles.heading}>
+                    <div>
+                        <span className={styles.eyebrow}>YOUR ACTIVITY</span>
+                        <h1>Meeting history</h1>
+                        <p>Pick up where your last conversation left off.</p>
+                    </div>
+                    <div className={styles.totalCard} aria-live="polite">
+                        <span className={styles.totalIcon}><HistoryRoundedIcon /></span>
+                        <span className={styles.totalCopy}>
+                            <strong>{loading ? '—' : meetings.length}</strong>
+                            <small>{meetings.length === 1 ? 'meeting saved' : 'meetings saved'}</small>
+                        </span>
+                    </div>
+                </div>
 
+                <div className={styles.listHeader}>
+                    <div>
+                        <h2>Recent meetings</h2>
+                        <p>{loading ? 'Fetching your activity…' : `${filteredMeetings.length} ${filteredMeetings.length === 1 ? 'meeting' : 'meetings'}`}</p>
+                    </div>
+                    <label className={styles.searchBox}>
+                        <SearchRoundedIcon />
+                        <input
+                            type="search"
+                            value={search}
+                            onChange={(event) => setSearch(event.target.value)}
+                            placeholder="Search meeting code"
+                            aria-label="Search meeting history by code"
+                            disabled={loading || Boolean(error)}
+                        />
+                        {search && (
+                            <button type="button" onClick={() => setSearch('')} aria-label="Clear search">
+                                <CloseRoundedIcon />
+                            </button>
+                        )}
+                    </label>
+                </div>
 
+                <section className={styles.meetingList} aria-live="polite" aria-busy={loading}>
+                    {loading && (
+                        <div className={styles.loadingState} role="status">
+                            <div className={styles.loaderVisual}>
+                                <span className={styles.loaderOrbit} />
+                                <span className={styles.loaderCore}><HistoryRoundedIcon /></span>
+                            </div>
+                            <strong>Gathering your meetings</strong>
+                            <span className={styles.loadingHint}>Your recent conversations are on their way</span>
+                            <div className={styles.progressTrack}><span /></div>
+                            <div className={styles.skeletonList} aria-hidden="true">
+                                {[0, 1, 2].map((item) => (
+                                    <div className={styles.skeletonRow} key={item}>
+                                        <span />
+                                        <div><i /><i /></div>
+                                        <b />
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
 
+                    {!loading && error && (
+                        <div className={styles.messageState} role="alert">
+                            <span className={styles.stateIcon}><HistoryRoundedIcon /></span>
+                            <h3>History didn’t load</h3>
+                            <p>{error}</p>
+                            <button className={styles.retryButton} onClick={loadHistory}>
+                                <ReplayRoundedIcon />
+                                Try again
+                            </button>
+                        </div>
+                    )}
 
-                <Typography variant="h4" gutterBottom
-                    sx={{
-                        textAlign: 'center',
-                        fontWeight: 'bold',
-                        color: '#0e1f2f',
-                        marginBottom: '32px'
-                    }}>
-                    Meeting History
-                </Typography>
+                    {!loading && !error && meetings.length === 0 && (
+                        <div className={styles.messageState}>
+                            <span className={styles.stateIcon}><VideoCallRoundedIcon /></span>
+                            <h3>Your next conversation starts here</h3>
+                            <p>Your meeting activity will appear here after you join a meeting.</p>
+                            <button className={styles.retryButton} onClick={() => routeTo('/home')}>
+                                Go to meetings
+                            </button>
+                        </div>
+                    )}
 
-                {
-                    (meetings.length !== 0) ? meetings.map((e, i) => (
-                        <Card key={i} variant="outlined" sx={{
-                            marginBottom: '20px',
-                            borderRadius: '12px',
-                            border: '1px solid #FF9839',
-                            backgroundColor: '#fff7f0',
-                            boxShadow: '0 4px 10px rgba(255, 152, 57, 0.3)'
-                        }}>
-                            <CardContent>
-                                <Typography gutterBottom sx={{ color: '#333333', fontSize: 16 }}>
-                                    <strong>Meeting Code:</strong> {e.meetingCode}
-                                </Typography>
-                                <Typography sx={{ color: '#666666' }}>
-                                    <strong>Date:</strong> {formatDate(e.date)}
-                                </Typography>
-                            </CardContent>
-                        </Card>
-                    )) : (
-                        <Typography sx={{ textAlign: 'center', color: '#999999' }}>
-                            No meeting history found.
-                        </Typography>
-                    )
-                }
-            </div>
-        </div>
+                    {!loading && !error && meetings.length > 0 && filteredMeetings.length === 0 && (
+                        <div className={styles.messageState}>
+                            <span className={styles.stateIcon}><SearchRoundedIcon /></span>
+                            <h3>No matching meetings</h3>
+                            <p>Try a different meeting code or clear your search.</p>
+                            <button className={styles.retryButton} onClick={() => setSearch('')}>
+                                Clear search
+                            </button>
+                        </div>
+                    )}
+
+                    {!loading && !error && filteredMeetings.map((meeting, index) => (
+                        <article className={styles.meetingRow} key={meeting._id || `${meeting.meetingCode}-${meeting.date}-${index}`}>
+                            <span className={styles.meetingIcon}><VideoCallRoundedIcon /></span>
+                            <div className={styles.meetingDetails}>
+                                <span className={styles.meetingLabel}>Meeting code</span>
+                                <strong>{meeting.meetingCode || 'Untitled meeting'}</strong>
+                            </div>
+                            <div className={styles.meetingDate}>
+                                <CalendarMonthRoundedIcon />
+                                <span>{formatDate(meeting.date)}</span>
+                            </div>
+                            <button
+                                className={styles.joinAgain}
+                                onClick={() => routeTo(`/home/${encodeURIComponent(meeting.meetingCode)}`)}
+                                disabled={!meeting.meetingCode}
+                            >
+                                Join again
+                                <ArrowBackRoundedIcon />
+                            </button>
+                        </article>
+                    ))}
+                </section>
+            </section>
+        </main>
     );
 }
-
