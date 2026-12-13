@@ -638,6 +638,377 @@
   }
 }
 
+.home-page {
+  min-height: 100vh;
+  color: #18322b;
+  background:
+    radial-gradient(circle at 82% 10%, rgba(255, 194, 145, 0.16), transparent 24rem),
+    radial-gradient(circle at 10% 90%, rgba(166, 199, 181, 0.22), transparent 28rem),
+    #fbfaf7;
+}
+
+.home-nav {
+  width: min(1120px, calc(100% - 48px));
+  height: 82px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #e8ece9;
+}
+
+.home-brand,
+.history-button,
+.logout-button,
+.create-meeting-button,
+.join-meeting-button,
+.history-callout {
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.home-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #18322b;
+  background: transparent;
+  font-size: 20px;
+  font-weight: 760;
+}
+
+.home-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.history-button,
+.logout-button {
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.history-button {
+  padding: 0 13px;
+  color: #65766f;
+  background: transparent;
+}
+
+.history-button:hover {
+  background: #f1f4f2;
+}
+
+.logout-button {
+  padding: 0 14px;
+  color: #18322b;
+  background: #fff;
+  border: 1px solid #e1e7e3;
+}
+
+.history-button svg,
+.logout-button svg {
+  width: 18px;
+}
+
+.home-content {
+  width: min(1120px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 58px 0 72px;
+}
+
+.home-heading {
+  margin-bottom: 34px;
+}
+
+.home-kicker {
+  margin-bottom: 8px;
+  color: #ef8e65;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.home-heading h1 {
+  margin: 0;
+  color: #18322b;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(42px, 5vw, 58px);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.home-heading > p:last-child {
+  margin-top: 14px;
+  color: #74847e;
+  font-size: 17px;
+}
+
+.meeting-action-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.meeting-card {
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #e5ebe7;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 14px 38px rgba(61, 82, 73, 0.07);
+}
+
+.create-card {
+  justify-content: space-between;
+  padding: 30px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255, 204, 169, 0.48), transparent 14rem),
+    #fff;
+}
+
+.join-card {
+  justify-content: space-between;
+  padding: 30px;
+}
+
+.meeting-card-icon {
+  width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+}
+
+.meeting-card-icon svg { width: 24px; }
+
+.create-icon {
+  color: #fff;
+  background: #ef9b73;
+  box-shadow: 0 10px 24px rgba(239, 155, 115, 0.22);
+}
+
+.card-label {
+  display: block;
+  margin-bottom: 8px;
+  color: #91a098;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.meeting-card h2 {
+  margin: 0;
+  color: #18322b;
+  font-family: Georgia, serif;
+  font-size: 27px;
+  letter-spacing: -0.025em;
+}
+
+.meeting-card p {
+  margin: 8px 0 0;
+  color: #7a8983;
+  line-height: 1.5;
+}
+
+.create-meeting-button,
+.join-meeting-button {
+  height: 50px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 12px;
+  font-weight: 750;
+}
+
+.create-meeting-button {
+  align-self: flex-start;
+  padding: 0 18px;
+  color: #fff;
+  background: #18322b;
+  box-shadow: 0 10px 24px rgba(24, 50, 43, 0.12);
+}
+
+.create-meeting-button svg { width: 19px; }
+
+.join-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.join-form .MuiOutlinedInput-root {
+  height: 50px;
+  border-radius: 12px;
+  background: #fbfcfb;
+}
+
+.join-form .MuiOutlinedInput-notchedOutline {
+  border-color: #dde5e1;
+}
+
+.join-form .Mui-focused .MuiOutlinedInput-notchedOutline {
+  border-color: #ef9b73 !important;
+  border-width: 1.5px;
+}
+
+.join-meeting-button {
+  height: 50px;
+  padding: 0 16px;
+  color: #18322b;
+  background: #e8f0eb;
+  white-space: nowrap;
+}
+
+.join-meeting-button svg { width: 18px; }
+
+.join-error {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  margin: 0 !important;
+  color: #9a4f42 !important;
+  font-size: 13px;
+}
+
+.history-callout {
+  width: 100%;
+  min-height: 78px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+  margin-top: 18px;
+  padding: 14px 18px;
+  text-align: left;
+  border: 1px solid #e5ebe7;
+  border-radius: 16px;
+  color: #18322b;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.history-callout:hover {
+  background: #fff;
+  box-shadow: 0 10px 28px rgba(61, 82, 73, 0.06);
+}
+
+.history-callout-icon {
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  color: #75877f;
+  background: #edf3ef;
+}
+
+.history-callout-icon svg { width: 19px; }
+
+.history-callout strong,
+.history-callout small {
+  display: block;
+}
+
+.history-callout strong {
+  margin-bottom: 3px;
+  font-size: 14px;
+}
+
+.history-callout small {
+  color: #8a9892;
+  font-size: 13px;
+}
+
+.history-arrow {
+  width: 18px;
+  color: #9daaa4;
+  transform: rotate(-45deg);
+}
+
+@media (max-width: 800px) {
+  .meeting-action-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .home-content {
+    padding-top: 42px;
+  }
+}
+
+@media (max-width: 560px) {
+  .home-nav,
+  .home-content {
+    width: calc(100% - 32px);
+  }
+
+  .home-nav {
+    height: 72px;
+  }
+
+  .home-brand {
+    font-size: 18px;
+  }
+
+  .history-button {
+    width: 42px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .history-button {
+    font-size: 0;
+  }
+
+  .logout-button {
+    width: 42px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .logout-button span {
+    display: none;
+  }
+
+  .home-content {
+    padding: 34px 0 48px;
+  }
+
+  .home-heading h1 {
+    font-size: 42px;
+  }
+
+  .create-card,
+  .join-card {
+    min-height: 245px;
+    padding: 24px;
+  }
+
+  .join-form {
+    grid-template-columns: 1fr;
+  }
+
+  .join-meeting-button {
+    width: 100%;
+  }
+
+  .join-error {
+    grid-row: auto;
+  }
+}
+
 .navBar {
   display: flex;
   align-items: center;

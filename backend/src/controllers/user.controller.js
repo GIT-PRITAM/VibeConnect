@@ -97,10 +97,23 @@ const getUserHistory = async (req, res) => {
 
 
 const addToHistory = async (req, res) => {
-    const { token, meeting_code } = req.body;
+    const { meeting_code } = req.body;
+    const authHeader = req.headers.authorization;
+    const token = authHeader?.split(" ")[1];
 
     try {
+        if (!token) {
+            return res.status(httpStatus.UNAUTHORIZED).json({ message: "Token missing" });
+        }
+
         const user = await User.findOne({ token: token });
+        if (!user) {
+            return res.status(httpStatus.UNAUTHORIZED).json({ message: "Invalid token" });
+        }
+
+        if (!meeting_code) {
+            return res.status(httpStatus.BAD_REQUEST).json({ message: "Meeting code is required" });
+        }
 
         const newMeeting = new Meeting({
             user_id: user.username,
@@ -111,7 +124,7 @@ const addToHistory = async (req, res) => {
 
         res.status(httpStatus.CREATED).json({ message: "Added code to history" });
     } catch (e) {
-        res.json({ message: `Something went wrong: ${e}` });
+        res.status(httpStatus.INTERNAL_SERVER_ERROR).json({ message: `Something went wrong: ${e}` });
     }
 }
 
