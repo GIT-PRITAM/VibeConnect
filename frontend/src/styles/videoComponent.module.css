@@ -1,116 +1,1077 @@
-
-
-.meetVideoContainer {
-  background-color: #0e1f2f;
+.lobbyPage,
+.meetingPage {
   min-height: 100vh;
-  padding: 20px;
-  color: #ffffff;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  color: #18322b;
+  background:
+    radial-gradient(circle at 85% 10%, rgba(255, 194, 145, 0.16), transparent 25rem),
+    radial-gradient(circle at 10% 90%, rgba(166, 199, 181, 0.2), transparent 28rem),
+    #f7f8f5;
 }
 
-.firstDiv {
-  display: flex;
-  flex-direction: row;
-  gap: 16px;
-  flex-wrap: wrap;
-  position: relative;
-}
-
-.conferenceView {
-  flex: 3;
+.lobbyPage {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 12px;
-  max-width: 1100px;
-  max-height: 720px;
-  overflow-y: auto;
+  place-items: center;
+  padding: 72px 24px 32px;
 }
 
-.conferenceView > div {
-  background-color: #1e2a38;
-  border-radius: 8px;
+.lobbyShell {
+  position: relative;
+  width: min(1050px, 100%);
+}
+
+.backButton {
+  position: absolute;
+  left: 0;
+  top: -50px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 0;
+  border: 0;
+  color: #71817c;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.backButton svg {
+  width: 18px;
+}
+
+.lobbyCard {
+  display: grid;
+  grid-template-columns: 1.12fr 0.88fr;
   overflow: hidden;
+  border: 1px solid #e6ebe7;
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: 0 24px 70px rgba(49, 73, 63, 0.12);
 }
 
-.conferenceView video {
+.previewColumn {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 36px;
+  background: #edf2ee;
+}
+
+.previewHeading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 14px;
+  color: #677972;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.liveIndicator {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+  background: #74b28f;
+  box-shadow: 0 0 0 4px rgba(116, 178, 143, 0.14);
+}
+
+.previewFrame {
+  position: relative;
+  min-height: 330px;
+  overflow: hidden;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 50% 35%, rgba(211, 165, 133, 0.72), transparent 30%),
+    linear-gradient(145deg, #c6d5cb, #8da296);
+  box-shadow: 0 12px 30px rgba(46, 67, 57, 0.13);
+}
+
+.previewFrame video,
+.remoteTile video,
+.localTile video {
   width: 100%;
-  height: auto;
-  object-fit: cover;
-}
-
-.meetUserVideo {
-  position: fixed;
-  bottom: 20px;
-  left: 20px;
-  width: 340px;
-  height: 240px;
-  border: 2px solid #ffffff;
-  border-radius: 12px;
-  object-fit: cover;
-  background-color: #1e2a38;
-  z-index: 1000;
-}
-
-.chatRoom {
-  position: fixed;
-  top: 0;
-  right: 0;
-  width: 400px;
-  height: 100vh;
-  background-color: #152232;
-  padding: 20px;
-  display: flex;
-  
-  flex-direction: column;
-  box-shadow: -2px 0 10px rgba(0, 0, 0, 0.4);
-}
-
-.chatContainer {
-  display: flex;
-  flex-direction: column;
   height: 100%;
-}
-.chatContainer h2 {
-  margin-bottom: 20px;
-}
-
-.chattingDisplay {
-  flex: 1;
-  overflow-y: auto;
-  margin-bottom: 20px;
+  display: block;
+  object-fit: cover;
 }
 
-.chattingDisplay div {
-  margin-bottom: 20px;
+.previewFrame video {
+  position: absolute;
+  inset: 0;
+  transform: scaleX(-1);
 }
 
-.chattingArea {
-  margin-top: auto;
-}
-
-.chattingArea input {
-  background-color: #1e2a38;
-  color: #ffffff;
-  border: 1px solid #3c4b5d;
-  padding: 10px;
-  border-radius: 6px;
-  width: 100%;
-  margin-bottom: 12px;
-  outline: none;
+.previewFallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: rgba(255, 255, 255, 0.9);
   font-size: 14px;
 }
 
-.chattingArea input::placeholder {
-  color: #aaaaaa;
+.previewName,
+.remoteName,
+.localName {
+  position: absolute;
+  z-index: 1;
+  bottom: 14px;
+  left: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  color: #fff;
+  background: rgba(24, 50, 43, 0.58);
+  backdrop-filter: blur(10px);
+  font-size: 12px;
+  font-weight: 700;
 }
 
-
-.buttonContainers {
-  margin-top: 24px;
+.deviceStatus {
   display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin-top: 16px;
+}
+
+.deviceStatus span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.deviceStatus svg {
+  width: 16px;
+}
+
+.statusAvailable {
+  color: #668271;
+}
+
+.statusUnavailable {
+  color: #bd7968;
+}
+
+.lobbyForm {
+  display: flex;
+  flex-direction: column;
   justify-content: center;
+  padding: 48px;
+}
+
+.lobbyBrand,
+.meetingBrand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #18322b;
+  font-size: 18px;
+  font-weight: 780;
+  letter-spacing: -0.02em;
+}
+
+.brandIcon {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+  color: #fff;
+  background: #ef9b73;
+}
+
+.brandIcon svg {
+  width: 21px;
+}
+
+.lobbyEyebrow {
+  margin-top: 44px;
+  color: #d18464;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.lobbyForm h1 {
+  margin: 8px 0 0;
+  color: #18322b;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(32px, 4vw, 42px);
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+}
+
+.lobbyDescription {
+  margin: 12px 0 27px;
+  color: #7a8983;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.nameLabel {
+  margin-bottom: 8px;
+  color: #4f625b;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.lobbyForm input {
+  width: 100%;
+  height: 50px;
+  padding: 0 14px;
+  border: 1px solid #dfe7e2;
+  border-radius: 11px;
+  outline: none;
+  color: #18322b;
+  background: #fbfcfb;
+  font: inherit;
+  font-size: 14px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.lobbyForm input:focus {
+  border-color: #ef9b73;
+  box-shadow: 0 0 0 3px rgba(239, 155, 115, 0.14);
+}
+
+.lobbyForm input::placeholder {
+  color: #a0aca6;
+}
+
+.connectButton.MuiButton-root {
+  height: 50px;
+  margin-top: 16px;
+  border-radius: 11px;
+  color: #fff;
+  background: #18322b;
+  box-shadow: none;
+  font-size: 14px;
+  font-weight: 750;
+  text-transform: none;
+}
+
+.connectButton.MuiButton-root:hover {
+  background: #25473c;
+  box-shadow: 0 9px 20px rgba(24, 50, 43, 0.13);
+}
+
+.connectButton.Mui-disabled {
+  color: #aab5af;
+  background: #edf1ee;
+}
+
+.joinArrow {
+  width: 18px;
+  margin-left: 4px;
+  transform: rotate(180deg);
+}
+
+.lobbyFootnote {
+  margin: 17px 0 0;
+  color: #9aa69f;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.meetingPage {
+  height: 100vh;
+  min-height: 620px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0 28px 20px;
+}
+
+.meetingShell {
+  width: min(1500px, 100%);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  margin: 0 auto;
+}
+
+.meetingHeader {
+  height: 76px;
+  flex: 0 0 76px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  border-bottom: 1px solid #e5eae6;
+}
+
+.meetingBrand {
+  font-size: 17px;
+}
+
+.meetingBrand .brandIcon {
+  width: 34px;
+  height: 34px;
+}
+
+.roomDetails {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.roomTitle {
+  color: #30463e;
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.roomCode {
+  max-width: 180px;
+  overflow: hidden;
+  padding: 6px 9px;
+  border: 1px solid #e1e8e3;
+  border-radius: 7px;
+  color: #83928b;
+  background: rgba(255, 255, 255, 0.75);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
   gap: 16px;
 }
 
+.connectedStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #71817a;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.connectedStatus span,
+.participantDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #74b28f;
+}
+
+.leaveButton.MuiButton-root {
+  min-width: auto;
+  padding: 8px 13px;
+  border: 1px solid #f0d7d1;
+  border-radius: 10px;
+  color: #bd675a;
+  background: #fff9f7;
+  font-size: 13px;
+  font-weight: 750;
+  text-transform: none;
+}
+
+.leaveButton.MuiButton-root:hover {
+  background: #fff0ec;
+}
+
+.leaveButton.MuiButton-root .MuiButton-startIcon {
+  margin-right: 6px;
+}
+
+.leaveButton svg {
+  width: 17px;
+}
+
+.meetingContent {
+  min-height: 0;
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  padding-top: 24px;
+}
+
+.meetingContent.chatOpen {
+  grid-template-columns: minmax(0, 1fr) 318px;
+}
+
+.stageColumn {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.stageHeading {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 0 3px 16px;
+}
+
+.stageEyebrow {
+  color: #d18464;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.12em;
+}
+
+.stageHeading h1 {
+  margin: 5px 0 0;
+  color: #18322b;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(22px, 2.5vw, 30px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+
+.participantCount {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 11px;
+  border: 1px solid #e1e8e3;
+  border-radius: 9px;
+  color: #71817a;
+  background: rgba(255, 255, 255, 0.8);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.participantDot {
+  width: 6px;
+  height: 6px;
+}
+
+.videoStage {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+  border: 1px solid #e0e8e2;
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(214, 226, 218, 0.7), transparent 50%),
+    #e8eee9;
+  box-shadow: 0 12px 32px rgba(49, 73, 63, 0.08);
+}
+
+.conferenceView {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 10px;
+  padding: 12px;
+}
+
+.remoteTile {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #bdcec3;
+  box-shadow: 0 6px 20px rgba(45, 64, 56, 0.1);
+}
+
+.remoteName {
+  bottom: 12px;
+  left: 12px;
+}
+
+.waitingState {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  text-align: center;
+}
+
+.waitingIcon,
+.emptyChatIcon {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  color: #7d9a89;
+  background: #f5f8f5;
+  box-shadow: 0 8px 20px rgba(49, 73, 63, 0.08);
+}
+
+.waitingIcon svg {
+  width: 29px;
+  height: 29px;
+}
+
+.waitingState h2 {
+  margin: 18px 0 6px;
+  color: #30483e;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 23px;
+  font-weight: 600;
+}
+
+.waitingState p {
+  max-width: 360px;
+  margin: 0;
+  color: #788981;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.waitingState strong {
+  color: #476755;
+  overflow-wrap: anywhere;
+}
+
+.localTile {
+  position: absolute;
+  z-index: 2;
+  right: 18px;
+  bottom: 18px;
+  width: clamp(150px, 23%, 250px);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  border-radius: 15px;
+  background: #c9d6ce;
+  box-shadow: 0 9px 28px rgba(35, 54, 46, 0.2);
+}
+
+.localTile video {
+  transform: scaleX(-1);
+}
+
+.localName {
+  bottom: 9px;
+  left: 9px;
+  padding: 5px 7px;
+  font-size: 10px;
+}
+
+.localName span {
+  padding-left: 6px;
+  border-left: 1px solid rgba(255, 255, 255, 0.42);
+  font-size: 9px;
+  opacity: 0.82;
+}
+
+.videoOffOverlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #71877b;
+  background: linear-gradient(145deg, #dce5df, #b9c9bf);
+}
+
+.videoOffOverlay svg {
+  width: 36px;
+  height: 36px;
+}
+
+.controlBar {
+  position: relative;
+  min-height: 78px;
+  flex: 0 0 78px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+
+.meetingTime,
+.secureLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #84928c;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.secureLabel {
+  justify-content: flex-end;
+}
+
+.callControls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+
+.controlButton.MuiIconButton-root,
+.controlButtonMuted.MuiIconButton-root,
+.controlButtonActive.MuiIconButton-root,
+.endCallButton.MuiIconButton-root {
+  width: 46px;
+  height: 46px;
+  border: 1px solid #e0e7e2;
+  color: #50645a;
+  background: #fff;
+  box-shadow: 0 5px 14px rgba(49, 73, 63, 0.07);
+}
+
+.controlButton.MuiIconButton-root:hover {
+  background: #edf3ef;
+}
+
+.controlButtonMuted.MuiIconButton-root {
+  color: #bd675a;
+  border-color: #f0d7d1;
+  background: #fff4f1;
+}
+
+.controlButtonActive.MuiIconButton-root {
+  color: #fff;
+  border-color: #18322b;
+  background: #18322b;
+}
+
+.controlButtonActive.MuiIconButton-root:hover {
+  background: #25473c;
+}
+
+.endCallButton.MuiIconButton-root {
+  margin-left: 5px;
+  color: #fff;
+  border-color: #d87566;
+  background: #d87566;
+}
+
+.endCallButton.MuiIconButton-root:hover {
+  background: #c96657;
+}
+
+.controlButton.MuiIconButton-root svg,
+.controlButtonMuted.MuiIconButton-root svg,
+.controlButtonActive.MuiIconButton-root svg,
+.endCallButton.MuiIconButton-root svg {
+  width: 20px;
+  height: 20px;
+}
+
+.chatPanel {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #e1e8e3;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 12px 32px rgba(49, 73, 63, 0.07);
+}
+
+.chatHeader {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 17px;
+  border-bottom: 1px solid #edf0ee;
+}
+
+.chatHeader h2 {
+  margin: 0;
+  color: #243b31;
+  font-size: 15px;
+  font-weight: 780;
+}
+
+.chatHeader p {
+  margin: 4px 0 0;
+  color: #99a59f;
+  font-size: 11px;
+}
+
+.closeChatButton.MuiIconButton-root {
+  width: 34px;
+  height: 34px;
+  color: #819087;
+}
+
+.closeChatButton.MuiIconButton-root svg {
+  width: 19px;
+}
+
+.chatMessages {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 15px;
+}
+
+.chatMessage {
+  margin-bottom: 15px;
+}
+
+.messageSender {
+  display: block;
+  margin-bottom: 5px;
+  color: #8d9a93;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.chatMessage p {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  overflow-wrap: anywhere;
+  border: 1px solid #e9eeea;
+  border-radius: 4px 12px 12px;
+  color: #3c5046;
+  background: #f5f8f5;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.emptyChat {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  text-align: center;
+}
+
+.emptyChatIcon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+}
+
+.emptyChatIcon svg {
+  width: 21px;
+}
+
+.emptyChat strong {
+  margin-top: 14px;
+  color: #4a5e54;
+  font-size: 13px;
+}
+
+.emptyChat span {
+  max-width: 180px;
+  margin-top: 5px;
+  color: #9aa69f;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.chatComposer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 12px 13px;
+  padding: 5px 5px 5px 12px;
+  border: 1px solid #e2e9e4;
+  border-radius: 12px;
+  background: #fbfcfb;
+}
+
+.chatComposer input {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  border: 0;
+  outline: 0;
+  color: #30463e;
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+}
+
+.chatComposer input::placeholder {
+  color: #a0aca6;
+}
+
+.sendButton.MuiIconButton-root {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border-radius: 9px;
+  color: #fff;
+  background: #18322b;
+}
+
+.sendButton.MuiIconButton-root:hover {
+  background: #25473c;
+}
+
+.sendButton.MuiIconButton-root.Mui-disabled {
+  color: #aab5af;
+  background: #edf1ee;
+}
+
+.sendButton svg {
+  width: 17px;
+}
+
+@media (max-width: 950px) {
+  .meetingPage {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+
+  .meetingContent.chatOpen {
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 12px;
+  }
+
+  .secureLabel {
+    display: none;
+  }
+
+  .controlBar {
+    grid-template-columns: auto 1fr;
+  }
+
+  .callControls {
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 700px) {
+  .lobbyPage {
+    padding: 76px 16px 20px;
+  }
+
+  .lobbyCard {
+    grid-template-columns: 1fr;
+  }
+
+  .previewColumn {
+    padding: 20px;
+  }
+
+  .previewFrame {
+    min-height: 240px;
+    max-height: 300px;
+  }
+
+  .lobbyForm {
+    padding: 28px 24px 30px;
+  }
+
+  .lobbyEyebrow {
+    margin-top: 26px;
+  }
+
+  .meetingPage {
+    min-height: 560px;
+    padding: 0 12px 12px;
+  }
+
+  .meetingHeader {
+    height: 66px;
+    flex-basis: 66px;
+    grid-template-columns: auto 1fr auto;
+    gap: 8px;
+  }
+
+  .meetingBrand {
+    gap: 6px;
+    font-size: 0;
+  }
+
+  .meetingBrand .brandIcon {
+    width: 33px;
+    height: 33px;
+  }
+
+  .roomDetails {
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .roomTitle {
+    display: none;
+  }
+
+  .roomCode {
+    max-width: 130px;
+    font-size: 10px;
+  }
+
+  .headerActions {
+    gap: 0;
+  }
+
+  .connectedStatus {
+    display: none;
+  }
+
+  .leaveButton.MuiButton-root {
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+
+  .meetingContent,
+  .meetingContent.chatOpen {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding-top: 14px;
+  }
+
+  .stageColumn {
+    flex: 1;
+  }
+
+  .stageHeading {
+    align-items: center;
+    padding-bottom: 10px;
+  }
+
+  .stageHeading h1 {
+    font-size: 20px;
+  }
+
+  .stageEyebrow {
+    font-size: 9px;
+  }
+
+  .participantCount {
+    padding: 7px 8px;
+    font-size: 10px;
+  }
+
+  .videoStage {
+    min-height: 0;
+    flex: 1;
+    border-radius: 15px;
+  }
+
+  .conferenceView {
+    grid-template-columns: 1fr;
+    padding: 8px;
+  }
+
+  .localTile {
+    right: 12px;
+    bottom: 12px;
+    width: clamp(110px, 34%, 170px);
+    border-radius: 12px;
+  }
+
+  .localName {
+    left: 6px;
+    bottom: 6px;
+    font-size: 9px;
+  }
+
+  .waitingState {
+    padding: 16px;
+  }
+
+  .waitingIcon {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+  }
+
+  .waitingState h2 {
+    max-width: 220px;
+    font-size: 18px;
+  }
+
+  .waitingState p {
+    max-width: 230px;
+    font-size: 11px;
+  }
+
+  .controlBar {
+    min-height: 70px;
+    flex-basis: 70px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .meetingTime {
+    display: none;
+  }
+
+  .callControls {
+    justify-content: center;
+    gap: 7px;
+  }
+
+  .controlButton.MuiIconButton-root,
+  .controlButtonMuted.MuiIconButton-root,
+  .controlButtonActive.MuiIconButton-root,
+  .endCallButton.MuiIconButton-root {
+    width: 42px;
+    height: 42px;
+  }
+
+  .chatPanel {
+    position: absolute;
+    z-index: 5;
+    top: 14px;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    min-height: 0;
+    border-radius: 15px;
+    box-shadow: 0 14px 40px rgba(34, 54, 45, 0.18);
+  }
+}
+
+@media (max-width: 380px) {
+  .meetingPage {
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  .brandIcon {
+    width: 31px;
+    height: 31px;
+  }
+
+  .roomCode {
+    max-width: 100px;
+  }
+
+  .stageHeading h1 {
+    font-size: 18px;
+  }
+
+  .participantCount {
+    gap: 5px;
+    padding: 6px;
+  }
+
+  .callControls {
+    gap: 5px;
+  }
+
+  .controlButton.MuiIconButton-root,
+  .controlButtonMuted.MuiIconButton-root,
+  .controlButtonActive.MuiIconButton-root,
+  .endCallButton.MuiIconButton-root {
+    width: 38px;
+    height: 38px;
+  }
+}

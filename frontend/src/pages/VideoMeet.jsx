@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import io from "socket.io-client";
-import { Badge, IconButton, Box, Button, } from '@mui/material';
+import { Badge, IconButton, Button } from '@mui/material';
 import VideocamIcon from '@mui/icons-material/Videocam';
 import VideocamOffIcon from '@mui/icons-material/VideocamOff'
 import styles from "../styles/videoComponent.module.css";
@@ -10,9 +10,12 @@ import MicOffIcon from '@mui/icons-material/MicOff'
 import ScreenShareIcon from '@mui/icons-material/ScreenShare';
 import StopScreenShareIcon from '@mui/icons-material/StopScreenShare'
 import ChatIcon from '@mui/icons-material/Chat'
-import { styled } from '@mui/material/styles';
+import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
+import SendRoundedIcon from '@mui/icons-material/SendRounded';
+import VideoCallRoundedIcon from '@mui/icons-material/VideoCallRounded';
+import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
 import server from '../environment';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 
 
 const server_url = server;
@@ -24,17 +27,6 @@ const peerConfigConnections = {
         { "urls": "stun:stun.l.google.com:19302" }
     ]
 }
-
-const PaperContainer = styled(Box)(({ theme }) => ({
-    backgroundColor: '#e6f0fa',
-    padding: '16px 24px',
-    borderRadius: '12px',
-    boxShadow: '0 4px 12px rgba(211, 84, 0, 0.2)',
-    border: '1px solid #f0c6a0',
-    marginBottom: theme.spacing(4),
-    textAlign: 'center',
-}));
-
 
 export default function VideoMeetComponent() {
 
@@ -380,6 +372,7 @@ export default function VideoMeetComponent() {
     }
 
     const navigate = useNavigate();
+    const { url: meetingCode } = useParams();
 
 
     let handleEndCall = () => {
@@ -398,10 +391,6 @@ export default function VideoMeetComponent() {
     let closeChat = () => {
         setModal(false);
     }
-    let handleMessage = (e) => {
-        setMessage(e.target.value);
-    }
-
     const addMessage = (data, sender, socketIdSender) => {
         setMessages((prevMessages) => [
             ...prevMessages,
@@ -413,11 +402,9 @@ export default function VideoMeetComponent() {
     };
 
     let sendMessage = () => {
-        console.log(socketRef.current);
+        if (!message.trim() || !socketRef.current) return;
         socketRef.current.emit('chat-message', message, username)
         setMessage("");
-
-
     }
 
     let connect = () => {
@@ -442,209 +429,240 @@ export default function VideoMeetComponent() {
                 autoPlay
                 playsInline
                 muted={false}
-                style={{ width: "100%", height: "auto" }} // or your preferred styles
             />
         );
     });
 
 
     return (
-        <div style={{}} >
+        <main className={askForUsername ? styles.lobbyPage : styles.meetingPage}>
+            {askForUsername ? (
+                <div className={styles.lobbyShell}>
+                    <button className={styles.backButton} onClick={() => navigate('/home')}>
+                        <ArrowBackRoundedIcon />
+                        Back to dashboard
+                    </button>
+                    <section className={styles.lobbyCard}>
+                        <div className={styles.previewColumn}>
+                            <div className={styles.previewHeading}>
+                                <span className={styles.liveIndicator} />
+                                <span>Camera preview</span>
+                            </div>
+                            <div className={styles.previewFrame}>
+                                <video ref={localVideoref} autoPlay muted playsInline />
+                                {!videoAvailable && (
+                                    <div className={styles.previewFallback}>Camera preview unavailable</div>
+                                )}
+                                <span className={styles.previewName}>{username || 'You'}</span>
+                            </div>
+                            <div className={styles.deviceStatus}>
+                                <span className={videoAvailable ? styles.statusAvailable : styles.statusUnavailable}>
+                                    <VideocamIcon /> {videoAvailable ? 'Camera ready' : 'Camera unavailable'}
+                                </span>
+                                <span className={audioAvailable ? styles.statusAvailable : styles.statusUnavailable}>
+                                    <MicIcon /> {audioAvailable ? 'Microphone ready' : 'Microphone unavailable'}
+                                </span>
+                            </div>
+                        </div>
 
-            {askForUsername === true ?
-
-                <div
-                    style={{
-                        height: "100vh",
-                        backgroundColor: "#0e1f2f",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        padding: "40px",
-                        boxSizing: "border-box",
-                        gap: "30px",
-                    }}
-                >
-                    {/* Video Box */}
-                    <div
-                        style={{
-                            width: "520px",
-                            height: "440px",
-                            backgroundColor: "#000",
-                            borderRadius: "12px",
-                            border: "2px solid #ffffff",
-                            overflow: "hidden",
-                        }}
-                    >
-                        <video
-                            ref={localVideoref}
-                            autoPlay
-                            muted
-                            style={{
-                                width: "100%",
-                                height: "100%",
-                                objectFit: "cover",
-                                display: "block",
-                            }}
-                        />
-                    </div>
-
-                    {/* White vertical line */}
-                    <div
-                        style={{
-                            width: "2px",
-                            height: "500px",
-                            backgroundColor: "#ffffff",
-                        }}
-                    />
-
-                    {/* Form Box */}
-                    <div
-                        style={{
-                            width: "420px",
-                            height: "440px",
-                            border: "2px solid #ffffff",
-                            borderRadius: "12px",
-                            padding: "32px",
-                            display: "flex",
-                            flexDirection: "column",
-                            justifyContent: "center",
-                            gap: "28px",
-                            // backgroundColor: "#ffe0c2", // soft light color
-                            backgroundColor: "#fff7f2",
-                            boxSizing: "border-box",
-                        }}
-                    >
-                        <h2
-                            style={{
-                                color: "#0e1f2f",
-                                margin: 0,
-                                fontSize: "30px",
-                                textAlign: "center",
-
-                            }}
-                        >
-                            Enter into Lobby
-                        </h2>
-
-                        <input
-                            type="text"
-                            placeholder="Username"
-                            value={username}
-                            onChange={(e) => setUsername(e.target.value)}
-                            style={{
-                                width: "100%",
-                                padding: "12px",
-                                fontSize: "17px",
-                                border: "2px solid #FF9839",
-                                borderRadius: "4px",
-                                color: "#0e1f2f",
-                                backgroundColor: "#fff",
-                                outline: "none",
-                                fontFamily: "'Roboto', sans-serif",
-                                boxSizing: "border-box",
-                                transition: "border-color 0.3s, box-shadow 0.3s",
-                            }}
-                            onFocus={(e) => (e.target.style.borderColor = "#0e1f2f")}
-                            onBlur={(e) => (e.target.style.borderColor = "#0e1f2f")}
-                        />
-
-                        <Button
-                            variant="contained"
-                            onClick={connect}
-                            sx={{
-                                backgroundColor: "#FF9839",
-                                color: "white",
-                                fontWeight: "600",
-                                padding: "14px 0",
-                                fontSize: "17px",
-                                "&:hover": {
-                                    backgroundColor: "#e67c1a",
-                                },
-                            }}
-                        >
-                            Connect
-                        </Button>
-                    </div>
+                        <div className={styles.lobbyForm}>
+                            <div className={styles.lobbyBrand}>
+                                <span className={styles.brandIcon}><VideoCallRoundedIcon /></span>
+                                <span>VibeConnect</span>
+                            </div>
+                            <span className={styles.lobbyEyebrow}>You’re almost there</span>
+                            <h1>Join the conversation.</h1>
+                            <p className={styles.lobbyDescription}>
+                                Choose the name others will see when you join this meeting.
+                            </p>
+                            <label className={styles.nameLabel} htmlFor="meeting-username">Your name</label>
+                            <input
+                                id="meeting-username"
+                                type="text"
+                                placeholder="Enter your name"
+                                value={username}
+                                onChange={(e) => setUsername(e.target.value)}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter' && username.trim()) connect();
+                                }}
+                                autoComplete="name"
+                            />
+                            <Button
+                                variant="contained"
+                                onClick={connect}
+                                disabled={!username.trim()}
+                                className={styles.connectButton}
+                                fullWidth
+                            >
+                                Join meeting
+                                <ArrowBackRoundedIcon className={styles.joinArrow} />
+                            </Button>
+                            <p className={styles.lobbyFootnote}>By joining, your camera and microphone will be shared according to your device settings.</p>
+                        </div>
+                    </section>
                 </div>
+            ) : (
+                <div className={styles.meetingShell}>
+                    <header className={styles.meetingHeader}>
+                        <div className={styles.meetingBrand}>
+                            <span className={styles.brandIcon}><VideoCallRoundedIcon /></span>
+                            <span>VibeConnect</span>
+                        </div>
+                        <div className={styles.roomDetails}>
+                            <span className={styles.roomTitle}>Meeting room</span>
+                            <span className={styles.roomCode}>{meetingCode || 'Meeting'}</span>
+                        </div>
+                        <div className={styles.headerActions}>
+                            <span className={styles.connectedStatus}><span /> In the meeting</span>
+                            <Button className={styles.leaveButton} onClick={handleEndCall} startIcon={<CallEndIcon />}>
+                                Leave
+                            </Button>
+                        </div>
+                    </header>
 
-                :
-
-                <div className={styles.meetVideoContainer}>
-                    <div className={styles.firstDiv}>
-                        <div className={styles.mainContentWrapper}>
-                            <div className={styles.conferenceView}>
-                                {videos.map((video) => (
-                                    <div key={video.socketId}>
-
-                                        <RemoteVideo video={video} />
-                                    </div>
-                                ))}
+                    <div className={`${styles.meetingContent} ${showModal ? styles.chatOpen : ''}`}>
+                        <section className={styles.stageColumn}>
+                            <div className={styles.stageHeading}>
+                                <div>
+                                    <span className={styles.stageEyebrow}>LIVE SESSION</span>
+                                    <h1>Good conversations start here.</h1>
+                                </div>
+                                <span className={styles.participantCount}>
+                                    <span className={styles.participantDot} />
+                                    {videos.length + 1} {videos.length === 0 ? 'participant' : 'participants'}
+                                </span>
                             </div>
 
-                            {showModal && (
-                                <div className={styles.chatRoom}>
-                                    <div className={styles.chatContainer}>
-                                        <h2>Chat Room</h2>
-                                        <div className={styles.chattingDisplay}>
-                                            {messages.length !== 0 ? messages.map((item, index) => (
-                                                <div key={index}>
-                                                    <p style={{ fontWeight: "bold" }}>{item.sender}</p>
-                                                    <p>{item.data}</p>
-                                                </div>
-                                            )) : <p>No Messages Yet</p>}
+                            <div className={styles.videoStage}>
+                                <div className={styles.conferenceView}>
+                                    {videos.length > 0 ? videos.map((remoteVideo) => (
+                                        <div className={styles.remoteTile} key={remoteVideo.socketId}>
+                                            <RemoteVideo video={remoteVideo} />
+                                            <span className={styles.remoteName}>Participant</span>
                                         </div>
-
-                                        <div className={styles.chattingArea}>
-                                            <input
-                                                type="text"
-                                                value={message}
-                                                onChange={(e) => setMessage(e.target.value)}
-                                                placeholder="Enter your chat"
-                                                required
-                                            />
-
-                                            <Button variant='contained' style={{
-                                                backgroundColor: '#FF9839',
-                                                hover: '#e67614'
-                                            }} onClick={sendMessage} fullWidth>Send</Button>
+                                    )) : (
+                                        <div className={styles.waitingState}>
+                                            <div className={styles.waitingIcon}><VideoCallRoundedIcon /></div>
+                                            <h2>Waiting for others to join</h2>
+                                            <p>Share the meeting code <strong>{meetingCode}</strong> to invite someone in.</p>
                                         </div>
-                                    </div>
+                                    )}
                                 </div>
-                            )}
-                        </div>
-                    </div>
+                                <div className={styles.localTile}>
+                                    <video ref={localVideoref} autoPlay muted playsInline />
+                                    <span className={styles.localName}>{username || 'You'} <span>You</span></span>
+                                    {!video && <span className={styles.videoOffOverlay}><VideocamOffIcon /></span>}
+                                </div>
+                            </div>
 
-                    <video className={styles.meetUserVideo} ref={localVideoref} autoPlay muted></video>
+                            <footer className={styles.controlBar}>
+                                <span className={styles.meetingTime}>
+                                    <span className={styles.liveIndicator} />
+                                    Live meeting
+                                </span>
+                                <div className={styles.callControls}>
+                                    <IconButton
+                                        aria-label={audio ? 'Mute microphone' : 'Unmute microphone'}
+                                        title={audio ? 'Mute microphone' : 'Unmute microphone'}
+                                        onClick={handleAudio}
+                                        className={audio ? styles.controlButton : styles.controlButtonMuted}
+                                    >
+                                        {audio ? <MicIcon /> : <MicOffIcon />}
+                                    </IconButton>
+                                    <IconButton
+                                        aria-label={video ? 'Turn camera off' : 'Turn camera on'}
+                                        title={video ? 'Turn camera off' : 'Turn camera on'}
+                                        onClick={handleVideo}
+                                        className={video ? styles.controlButton : styles.controlButtonMuted}
+                                    >
+                                        {video ? <VideocamIcon /> : <VideocamOffIcon />}
+                                    </IconButton>
+                                    {screenAvailable && (
+                                        <IconButton
+                                            aria-label={screen ? 'Stop sharing screen' : 'Share screen'}
+                                            title={screen ? 'Stop sharing screen' : 'Share screen'}
+                                            onClick={handleScreen}
+                                            className={screen ? styles.controlButtonActive : styles.controlButton}
+                                        >
+                                            {screen ? <StopScreenShareIcon /> : <ScreenShareIcon />}
+                                        </IconButton>
+                                    )}
+                                    <IconButton
+                                        aria-label={showModal ? 'Close chat' : 'Open chat'}
+                                        title={showModal ? 'Close chat' : 'Open chat'}
+                                        onClick={() => showModal ? closeChat() : openChat()}
+                                        className={showModal ? styles.controlButtonActive : styles.controlButton}
+                                    >
+                                        <Badge badgeContent={newMessages} max={999} color="warning">
+                                            <ChatIcon />
+                                        </Badge>
+                                    </IconButton>
+                                    <IconButton
+                                        aria-label="Leave meeting"
+                                        title="Leave meeting"
+                                        onClick={handleEndCall}
+                                        className={styles.endCallButton}
+                                    >
+                                        <CallEndIcon />
+                                    </IconButton>
+                                </div>
+                                <span className={styles.secureLabel}>VibeConnect</span>
+                            </footer>
+                        </section>
 
-                    <div className={styles.buttonContainers}>
-                        <IconButton onClick={handleVideo} style={{ color: "white" }}>
-                            {(video === true) ? <VideocamIcon /> : <VideocamOffIcon />}
-                        </IconButton>
-                        <IconButton onClick={handleEndCall} style={{ color: "red" }}>
-                            <CallEndIcon />
-                        </IconButton>
-                        <IconButton onClick={handleAudio} style={{ color: "white" }}>
-                            {audio === true ? <MicIcon /> : <MicOffIcon />}
-                        </IconButton>
-
-                        {screenAvailable && (
-                            <IconButton onClick={handleScreen} style={{ color: "white" }}>
-                                {screen === true ? <ScreenShareIcon /> : <StopScreenShareIcon />}
-                            </IconButton>
+                        {showModal && (
+                            <aside className={styles.chatPanel}>
+                                <div className={styles.chatHeader}>
+                                    <div>
+                                        <h2>Meeting chat</h2>
+                                        <p>Messages shared with everyone</p>
+                                    </div>
+                                    <IconButton aria-label="Close chat" onClick={closeChat} className={styles.closeChatButton}>
+                                        <CloseRoundedIcon />
+                                    </IconButton>
+                                </div>
+                                <div className={styles.chatMessages}>
+                                    {messages.length > 0 ? messages.map((item, index) => (
+                                        <div className={styles.chatMessage} key={`${index}-${item.sender}`}>
+                                            <span className={styles.messageSender}>{item.sender}</span>
+                                            <p>{item.data}</p>
+                                        </div>
+                                    )) : (
+                                        <div className={styles.emptyChat}>
+                                            <div className={styles.emptyChatIcon}><ChatIcon /></div>
+                                            <strong>Start the conversation</strong>
+                                            <span>Messages you send will appear here.</span>
+                                        </div>
+                                    )}
+                                </div>
+                                <form
+                                    className={styles.chatComposer}
+                                    onSubmit={(event) => {
+                                        event.preventDefault();
+                                        sendMessage();
+                                    }}
+                                >
+                                    <input
+                                        type="text"
+                                        value={message}
+                                        onChange={(e) => setMessage(e.target.value)}
+                                        placeholder="Write a message…"
+                                        aria-label="Write a chat message"
+                                    />
+                                    <IconButton
+                                        type="submit"
+                                        aria-label="Send message"
+                                        disabled={!message.trim()}
+                                        className={styles.sendButton}
+                                    >
+                                        <SendRoundedIcon />
+                                    </IconButton>
+                                </form>
+                            </aside>
                         )}
-
-                        <Badge badgeContent={newMessages} max={999} color='orange'>
-                            <IconButton onClick={() => setModal(!showModal)} style={{ color: "white" }}>
-                                <ChatIcon />
-                            </IconButton>
-                        </Badge>
                     </div>
                 </div>
-
-
-            }
-
-        </div>
+            )}
+        </main>
     )
 }
