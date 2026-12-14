@@ -1,10 +1,9 @@
-let IS_PROD = true;
-const LOCAL_URL = import.meta.env.VITE_LOCAL_BACKEND_URL;
-const PROD_URL = import.meta.env.VITE_PROD_BACKEND_URL;
+const configuredUrl = import.meta.env.PROD
+    ? import.meta.env.VITE_PROD_BACKEND_URL
+    : import.meta.env.VITE_LOCAL_BACKEND_URL || "http://localhost:8000";
 
-
-const server = IS_PROD ? PROD_URL : LOCAL_URL;
-
-
+const server = typeof configuredUrl === "string"
+    ? configuredUrl.trim().replace(/\/+$/, "")
+    : "";
 
 export default server;

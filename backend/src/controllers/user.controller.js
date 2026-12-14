@@ -30,8 +30,9 @@ const login = async (req, res) => {
             return res.status(httpStatus.UNAUTHORIZED).json({ message: "Invalid Username or Password" });
         }
 
-    } catch (e) {
-        return res.status(500).json({ message: `Something went wrong ${e}` });
+    } catch (error) {
+        console.error("Login failed:", error);
+        return res.status(httpStatus.INTERNAL_SERVER_ERROR).json({ message: "Unable to sign in right now." });
     }
 }
 
@@ -56,8 +57,9 @@ const register = async (req, res) => {
         await newUser.save();
 
         res.status(httpStatus.CREATED).json({ message: "User Registered" });
-    } catch (e) {
-        res.json({ message: `Something went wrong ${e}` });
+    } catch (error) {
+        console.error("Registration failed:", error);
+        res.status(httpStatus.INTERNAL_SERVER_ERROR).json({ message: "Unable to register right now." });
     }
 }
 

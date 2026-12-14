@@ -39,8 +39,16 @@ export default function Authentication() {
                 setPassword("");
             }
         } catch (err) {
-            let message = (err.response?.data?.message || "Something went wrong");
-            setError(message);
+            const serverMessage = err.response?.data?.message;
+            if (typeof serverMessage === "string" && serverMessage.trim()) {
+                setError(serverMessage);
+            } else if (err.message?.includes("VITE_PROD_BACKEND_URL")) {
+                setError(err.message);
+            } else if (!err.response) {
+                setError("Unable to reach the login service. Check the backend URL and try again.");
+            } else {
+                setError("The login service returned an unexpected response. Verify the production backend URL.");
+            }
         } finally {
             setLoading(false);
         }
