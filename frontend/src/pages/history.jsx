@@ -9,8 +9,9 @@ import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import ReplayRoundedIcon from '@mui/icons-material/ReplayRounded';
 import VideoCallRoundedIcon from '@mui/icons-material/VideoCallRounded';
 import styles from '../styles/history.module.css';
+import withAuth from '../utils/withAuth';
 
-export default function History() {
+function History() {
     const { getHistoryOfUser } = useContext(AuthContext);
     const [meetings, setMeetings] = useState([]);
     const [search, setSearch] = useState('');
@@ -32,6 +33,7 @@ export default function History() {
         } finally {
             setLoading(false);
         }
+
     }, [getHistoryOfUser]);
 
     useEffect(() => {
@@ -190,3 +192,5 @@ export default function History() {
         </main>
     );
 }
+
+export default withAuth(History);

@@ -18,8 +18,7 @@ function HomeComponent() {
     const { addToUserHistory } = useContext(AuthContext);
 
     const createMeetingCode = () => {
-        const part = Math.random().toString(36).slice(2, 8).toUpperCase();
-        return `VIBE-${part}`;
+        return `VIBE-${crypto.randomUUID()}`;
     };
 
     const handleJoinVideoCall = async () => {

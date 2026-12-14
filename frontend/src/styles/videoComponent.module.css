@@ -217,6 +217,19 @@
   line-height: 1.55;
 }
 
+.meetingError {
+  margin: 0 0 16px;
+  color: #a35145;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.meetingHeader + .meetingError {
+  width: min(1500px, 100%);
+  align-self: center;
+  margin: 0 auto 8px;
+}
+
 .nameLabel {
   margin-bottom: 8px;
   color: #4f625b;

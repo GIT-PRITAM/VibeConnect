@@ -8,6 +8,9 @@ import '../App.css'
 
 export default function Landingpage() {
     const router = useNavigate();
+    const joinAsGuest = () => {
+        router(`/home/guest-${crypto.randomUUID()}`);
+    };
 
     return (
         <main className="landing-page">
@@ -40,7 +43,7 @@ export default function Landingpage() {
                             Start a meeting
                             <ArrowForwardRoundedIcon />
                         </button>
-                        <button className="hero-secondary" onClick={() => router("/home/p123qas")}>
+                        <button className="hero-secondary" onClick={joinAsGuest}>
                             Join as guest
                         </button>
                     </div>

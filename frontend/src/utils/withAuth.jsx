@@ -1,26 +1,26 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-
 
 const withAuth = (WrappedComponent) => {
     const AuthComponent = (props) => {
         const router = useNavigate();
+        const [isAuthenticated, setIsAuthenticated] = useState(false);
 
-        const isAuthenticated = () => {
-            if (localStorage.getItem("token")) {
-                return true;
-            }
-            return false;
-        }
         useEffect(() => {
-            if (!isAuthenticated()) {
-                router("/auth")
+            const token = localStorage.getItem("token");
+            if (!token || token === "undefined") {
+                router("/auth", { replace: true });
+                return;
             }
-        }, []);
+            setIsAuthenticated(true);
+        }, [router]);
+
+        if (!isAuthenticated) return null;
 
         return <WrappedComponent {...props} />
     }
 
+    AuthComponent.displayName = `withAuth(${WrappedComponent.displayName || WrappedComponent.name || "Component"})`;
     return AuthComponent;
 }
 
