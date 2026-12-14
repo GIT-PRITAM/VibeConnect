@@ -247,6 +247,54 @@
   color: #a0aca6;
 }
 
+.meetingCodeField {
+  margin-bottom: 22px;
+}
+
+.meetingCodeControl {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.lobbyForm input.meetingCodeInput {
+  width: auto;
+  min-width: 0;
+  flex: 1;
+  background: #f3f6f3;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+}
+
+.copyMeetingCodeButton.MuiButton-root {
+  flex: 0 0 auto;
+  min-width: 112px;
+  border: 1px solid #dfe7e2;
+  border-radius: 11px;
+  color: #18322b;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 750;
+  text-transform: none;
+}
+
+.copyMeetingCodeButton.MuiButton-root:hover {
+  border-color: #b8c8be;
+  background: #f7f9f7;
+}
+
+.copyMeetingCodeHint {
+  display: block;
+  margin-top: 7px;
+  color: #819088;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.copyMeetingCodeError {
+  color: #a35145;
+}
+
 .connectButton.MuiButton-root {
   height: 50px;
   margin-top: 16px;

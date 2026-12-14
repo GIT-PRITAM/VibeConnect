@@ -14,6 +14,8 @@ import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import SendRoundedIcon from '@mui/icons-material/SendRounded';
 import VideoCallRoundedIcon from '@mui/icons-material/VideoCallRounded';
 import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
+import ContentCopyRoundedIcon from '@mui/icons-material/ContentCopyRounded';
+import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
 import server from '../environment';
 import { useNavigate, useParams } from 'react-router-dom';
 
@@ -271,6 +273,7 @@ export default function VideoMeetComponent() {
     let [screenAvailable, setScreenAvailable] = useState();
     let [askForUsername, setAskForUsername] = useState(true);
     let [username, setUsername] = useState("");
+    const [meetingCodeCopyStatus, setMeetingCodeCopyStatus] = useState('idle');
     const videoRef = useRef([])
     const messageHandlerRef = useRef(null)
     let [videos, setVideos] = useState([])
@@ -626,6 +629,16 @@ export default function VideoMeetComponent() {
         getMedia();
     }
 
+    const copyMeetingCode = async () => {
+        try {
+            await navigator.clipboard.writeText(meetingCode);
+            setMeetingCodeCopyStatus('copied');
+        } catch (error) {
+            console.error("Unable to copy meeting code:", error);
+            setMeetingCodeCopyStatus('error');
+        }
+    };
+
     return (
         <main className={askForUsername ? styles.lobbyPage : styles.meetingPage}>
             {askForUsername ? (
@@ -667,6 +680,35 @@ export default function VideoMeetComponent() {
                             <p className={styles.lobbyDescription}>
                                 Choose the name others will see when you join this meeting.
                             </p>
+                            <div className={styles.meetingCodeField}>
+                                <label className={styles.nameLabel} htmlFor="meeting-code-to-copy">Meeting code</label>
+                                <div className={styles.meetingCodeControl}>
+                                    <input
+                                        id="meeting-code-to-copy"
+                                        className={styles.meetingCodeInput}
+                                        type="text"
+                                        value={meetingCode || ''}
+                                        readOnly
+                                        onFocus={(event) => event.currentTarget.select()}
+                                        aria-label="Meeting code to share"
+                                    />
+                                    <Button
+                                        className={styles.copyMeetingCodeButton}
+                                        onClick={copyMeetingCode}
+                                        startIcon={meetingCodeCopyStatus === 'copied' ? <CheckRoundedIcon /> : <ContentCopyRoundedIcon />}
+                                        disabled={!meetingCode}
+                                    >
+                                        {meetingCodeCopyStatus === 'copied' ? 'Copied' : 'Copy code'}
+                                    </Button>
+                                </div>
+                                <span className={`${styles.copyMeetingCodeHint} ${meetingCodeCopyStatus === 'error' ? styles.copyMeetingCodeError : ''}`} role="status">
+                                    {meetingCodeCopyStatus === 'copied'
+                                        ? 'Meeting code copied to clipboard.'
+                                        : meetingCodeCopyStatus === 'error'
+                                            ? 'Could not copy automatically. Select the code above and copy it.'
+                                            : 'Share this code so others can join.'}
+                                </span>
+                            </div>
                             <label className={styles.nameLabel} htmlFor="meeting-username">Your name</label>
                             <input
                                 id="meeting-username"
